@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — Crown Line Chauffeurs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M10 72L22 22L50 52L78 22L90 72Z' fill='%23F5C518'/%3E%3Crect x='8' y='72' width='84' height='14' rx='4' fill='%23E8911A'/%3E%3C/svg%3E"/>
+  <style>
+    :root{--or:#E8911A;--gld:#F5C518;--blk:#000;--d1:#080808;--d2:#0f0f0f;--d3:#161616;--d4:#1e1e1e;--wh:#fff;--wd:rgba(255,255,255,.65);--og:rgba(232,145,26,.22);--fc:'Cinzel',serif;--fu:'Jost',sans-serif;--r:10px}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--fu);background:var(--d1);color:var(--wh);min-height:100vh}
+    a{text-decoration:none;color:inherit}
+    button{cursor:pointer;border:none;outline:none;background:none;font-family:var(--fu)}
+    input,select,textarea{font-family:var(--fu);background:var(--d3);border:1px solid rgba(255,255,255,.09);color:var(--wh);border-radius:6px;padding:.65rem .9rem;width:100%;font-size:.88rem;outline:none;transition:border-color .25s,box-shadow .25s}
+    input:focus,select:focus,textarea:focus{border-color:var(--or);box-shadow:0 0 0 2px var(--og)}
+    select option{background:var(--d3)}
+    textarea{resize:vertical}
+
+    /* LOGIN */
+    #loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;background:radial-gradient(ellipse at 50% 30%,rgba(232,145,26,.08) 0%,transparent 60%)}
+    .login-box{background:var(--d2);border:1px solid rgba(232,145,26,.28);padding:2.5rem 2.25rem;width:100%;max-width:400px;text-align:center}
+    .login-logo{height:65px;object-fit:contain;margin:0 auto 1.5rem;filter:drop-shadow(0 0 10px var(--og))}
+    .login-box h1{font-family:var(--fc);font-size:1.5rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.25rem}
+    .login-box p{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--or);margin-bottom:2rem}
+    .fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.9rem;text-align:left}
+    .fg label{font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--wd)}
+    .err-msg{color:#ff6b6b;font-size:.78rem;min-height:1.2em;margin-bottom:.5rem}
+    .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,var(--or),var(--gld));color:var(--blk);font-family:var(--fc);font-weight:700;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:.85rem 2rem;border:none;cursor:pointer;transition:transform .25s,box-shadow .25s;box-shadow:0 4px 18px var(--og);width:100%}
+    .btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(232,145,26,.55)}
+    .btn-ghost{display:inline-flex;align-items:center;gap:.4rem;background:transparent;color:var(--wd);font-family:var(--fu);font-weight:500;font-size:.8rem;padding:.55rem 1rem;border:1px solid rgba(255,255,255,.12);cursor:pointer;transition:all .22s}
+    .btn-ghost:hover{border-color:var(--or);color:var(--or)}
+    .btn-danger{background:rgba(220,60,60,.12);border:1px solid rgba(220,60,60,.3);color:#ff7070;padding:.4rem .85rem;font-size:.76rem;font-weight:600;cursor:pointer;transition:all .22s}
+    .btn-danger:hover{background:#dc3c3c;color:var(--wh);border-color:#dc3c3c}
+    .btn-confirm{background:rgba(60,180,80,.12);border:1px solid rgba(60,180,80,.35);color:#5dc870;padding:.4rem .85rem;font-size:.76rem;font-weight:600;cursor:pointer;transition:all .22s}
+    .btn-confirm:hover{background:#3cb450;color:var(--wh);border-color:#3cb450}
+    .btn-sm{padding:.35rem .8rem;font-size:.72rem}
+
+    /* ADMIN PANEL */
+    #adminPanel{display:none;flex-direction:column;min-height:100vh}
+    #adminPanel.on{display:flex}
+    .topbar{background:rgba(0,0,0,.97);border-bottom:1px solid rgba(232,145,26,.18);padding:0 1.5rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px)}
+    .tb-left{display:flex;align-items:center;gap:.9rem}
+    .topbar img{height:42px;object-fit:contain;filter:drop-shadow(0 0 6px var(--og))}
+    .topbar h2{font-family:var(--fc);font-size:1.1rem;letter-spacing:.15em;color:var(--or)}
+    .tb-right{display:flex;align-items:center;gap:.75rem}
+    .view-site{display:flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:500;color:var(--wd);transition:color .22s;padding:.4rem .75rem;border:1px solid rgba(255,255,255,.1)}
+    .view-site:hover{color:var(--or);border-color:var(--or)}
+    .logout{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:rgba(255,100,100,.7);transition:color .22s;padding:.4rem .75rem;border:1px solid transparent}
+    .logout:hover{color:#ff4d4d;border-color:rgba(255,77,77,.3)}
+
+    /* TABS */
+    .admin-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,.06);background:var(--d2);padding:0 1.5rem}
+    .atab{font-family:var(--fc);font-size:.6rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;padding:1rem 1.25rem;color:var(--wd);border-bottom:2px solid transparent;transition:color .22s,border-color .22s;cursor:pointer}
+    .atab.active{color:var(--or);border-bottom-color:var(--or)}
+    .atab-content{display:none;flex:1;padding:1.5rem;overflow-y:auto}
+    .atab-content.on{display:block}
+
+    /* STATS ROW */
+    .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+    .kpi{background:var(--d2);border:1px solid rgba(255,255,255,.07);padding:1.25rem 1.5rem;position:relative;overflow:hidden}
+    .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--or),var(--gld))}
+    .kpi-num{font-family:var(--fc);font-size:2.4rem;font-weight:700;color:var(--or);letter-spacing:.05em;line-height:1}
+    .kpi-label{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--wd);margin-top:.35rem}
+
+    /* BOOKINGS LIST */
+    .bookings-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+    .bookings-header h3{font-family:var(--fc);font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--or)}
+    .bk-filters{display:flex;gap:.4rem}
+    .bk-filter{font-size:.68rem;font-weight:600;letter-spacing:.08em;padding:.35rem .85rem;background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--wd);transition:all .22s;cursor:pointer}
+    .bk-filter.active{background:var(--or);color:var(--blk);border-color:var(--or)}
+    .bk-list{display:flex;flex-direction:column;gap:.75rem}
+    .bk-card{background:var(--d3);border:1px solid rgba(255,255,255,.06);border-left:3px solid;padding:1.25rem}
+    .bk-card[data-status="pending"]{border-left-color:var(--or)}
+    .bk-card[data-status="confirmed"]{border-left-color:#5dc870}
+    .bk-card[data-status="declined"]{border-left-color:#ff6b6b;opacity:.7}
+    .bk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+    .bk-client strong{font-size:.95rem;display:block;margin-bottom:.2rem}
+    .bk-client span{font-size:.78rem;color:var(--wd)}
+    .bk-meta{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.85rem}
+    .bk-tag{display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:var(--wd);background:var(--d4);padding:.22rem .65rem;border:1px solid rgba(255,255,255,.07)}
+    .bk-tag i{color:var(--or);font-size:.6rem}
+    .bk-status{display:inline-flex;align-items:center;gap:.3rem;font-family:var(--fc);font-size:.55rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:.28rem .85rem}
+    .bk-status.pending{background:rgba(232,145,26,.12);color:var(--or);border:1px solid rgba(232,145,26,.3)}
+    .bk-status.confirmed{background:rgba(60,180,80,.1);color:#5dc870;border:1px solid rgba(60,180,80,.3)}
+    .bk-status.declined{background:rgba(220,60,60,.1);color:#ff6b6b;border:1px solid rgba(220,60,60,.3)}
+    .bk-actions{display:flex;gap:.5rem;align-items:center}
+    .bk-msg{font-size:.82rem;color:var(--wd);border-top:1px solid rgba(255,255,255,.06);padding-top:.7rem;font-style:italic}
+    .empty-state{text-align:center;padding:3rem;color:var(--wd)}
+    .empty-state i{font-size:2.5rem;color:var(--or);opacity:.25;margin-bottom:1rem}
+    .empty-state p{font-size:.88rem}
+
+    /* SCHEDULE CALENDAR */
+    .schedule-wrap{display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start}
+    .cal-grid{background:var(--d2);border:1px solid rgba(255,255,255,.07);padding:1.5rem}
+    .cal-nav-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+    .cal-title{font-family:var(--fc);font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;color:var(--wh)}
+    .cnav{width:32px;height:32px;border:1px solid rgba(232,145,26,.3);color:var(--or);display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .22s}
+    .cnav:hover{background:var(--or);color:var(--blk)}
+    .day-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:.5rem}
+    .day-label{font-size:.6rem;text-align:center;color:rgba(255,255,255,.3);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+    .days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+    .sday{min-height:54px;padding:.3rem;position:relative;border:1px solid rgba(255,255,255,.05);font-size:.72rem;color:var(--wd);cursor:pointer;transition:background .2s}
+    .sday:hover{background:rgba(232,145,26,.08)}
+    .sday.today{border-color:rgba(232,145,26,.5)}
+    .sday.has-booking{background:rgba(232,145,26,.08)}
+    .sday.empty{background:transparent;border-color:transparent;cursor:default}
+    .sday.past{opacity:.35}
+    .sday-num{font-size:.68rem;color:var(--wd);margin-bottom:.2rem}
+    .sday.today .sday-num{color:var(--or);font-weight:700}
+    .sday-dot{width:6px;height:6px;border-radius:50%;margin:1px auto;display:block}
+    .sday-dot.pending{background:var(--or)}
+    .sday-dot.confirmed{background:#5dc870}
+
+    /* SELECTED DAY SIDEBAR */
+    .day-detail{background:var(--d2);border:1px solid rgba(255,255,255,.07);padding:1.25rem;position:sticky;top:80px}
+    .day-detail h4{font-family:var(--fc);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--or);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:1px solid rgba(255,255,255,.07)}
+    .dd-booking{padding:.75rem;background:var(--d3);border-left:2px solid var(--or);margin-bottom:.6rem}
+    .dd-booking.confirmed{border-left-color:#5dc870}
+    .dd-name{font-weight:600;font-size:.88rem;margin-bottom:.2rem}
+    .dd-info{font-size:.76rem;color:var(--wd)}
+
+    /* FLEET ADMIN */
+    .fleet-admin-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:1.5rem;align-items:start}
+    .card{background:var(--d2);border:1px solid rgba(255,255,255,.07);padding:1.5rem}
+    .card-title{font-family:var(--fc);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--or);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem}
+    .form-grid .full{grid-column:1/-1}
+    .add-ok{display:none;text-align:center;padding:.85rem;background:rgba(60,180,80,.1);border:1px solid rgba(60,180,80,.3);color:#5dc870;font-size:.84rem;margin-top:.75rem}
+    .car-list-admin{display:flex;flex-direction:column;gap:.7rem;max-height:520px;overflow-y:auto;padding-right:4px}
+    .car-list-admin::-webkit-scrollbar{width:3px}
+    .car-list-admin::-webkit-scrollbar-thumb{background:rgba(232,145,26,.3)}
+    .car-row-admin{display:flex;align-items:center;gap:.9rem;background:var(--d3);border:1px solid rgba(255,255,255,.05);padding:.75rem .9rem;transition:border-color .22s}
+    .car-row-admin:hover{border-color:rgba(232,145,26,.25)}
+    .car-thumb-admin{width:64px;height:44px;object-fit:cover;flex-shrink:0;background:var(--d4)}
+    .car-row-info{flex:1;min-width:0}
+    .car-row-name{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .car-row-meta{font-size:.72rem;color:var(--wd);margin-top:.15rem}
+    .car-brand-badge{font-family:var(--fc);font-size:.52rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:linear-gradient(135deg,var(--or),var(--gld));color:var(--blk);padding:.16rem .55rem;white-space:nowrap}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--d2);border:1px solid var(--or);padding:.8rem 1.4rem;font-size:.84rem;z-index:9999;box-shadow:0 4px 24px var(--og);transform:translateY(100px);opacity:0;transition:transform .3s,opacity .3s;pointer-events:none}
+    .toast.show{transform:translateY(0);opacity:1}
+
+    @media(max-width:900px){
+      .kpi-row{grid-template-columns:repeat(2,1fr)}
+      .fleet-admin-grid,.schedule-wrap{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      .form-grid .full{grid-column:1/-1}
+    }
+    @media(max-width:600px){
+      .kpi-row{grid-template-columns:1fr 1fr}
+      .topbar{padding:0 1rem}
+      .topbar h2{font-size:.85rem}
+      .atab-content{padding:1rem}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <img src="logo.png" class="login-logo" alt="Crown Line" onerror="this.style.display='none'"/>
+    <h1>Admin Portal</h1>
+    <p>Crown Line Chauffeurs</p>
+    <div class="fg"><label>Username</label><input type="text" id="lu" placeholder="admin" autocomplete="off"/></div>
+    <div class="fg"><label>Password</label><input type="password" id="lp" placeholder="••••••••"/></div>
+    <p class="err-msg" id="lerr"></p>
+    <button class="btn-gold" onclick="doLogin()"><i class="fas fa-crown"></i> Enter Admin</button>
+    <p style="margin-top:1.5rem;font-size:.72rem;color:rgba(255,255,255,.25);letter-spacing:.08em">Secure access — Crown Line internal use only</p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <div class="topbar">
+    <div class="tb-left">
+      <img src="logo.png" alt="Crown Line" onerror="this.style.display='none'"/>
+      <h2>Admin Panel</h2>
+    </div>
+    <div class="tb-right">
+      <a href="index.html" class="view-site" target="_blank"><i class="fas fa-external-link-alt"></i> View Site</a>
+      <button class="logout" onclick="doLogout()"><i class="fas fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="atab active" onclick="switchTab('bookings',this)"><i class="fas fa-calendar-check"></i> Bookings</button>
+    <button class="atab" onclick="switchTab('schedule',this)"><i class="fas fa-calendar-days"></i> Schedule</button>
+    <button class="atab" onclick="switchTab('fleet',this)"><i class="fas fa-car-side"></i> Fleet</button>
+  </div>
+
+  <!-- BOOKINGS TAB -->
+  <div class="atab-content on" id="tab-bookings">
+    <div class="kpi-row" id="kpiRow"></div>
+    <div class="bookings-header">
+      <h3><i class="fas fa-inbox"></i> All Bookings</h3>
+      <div class="bk-filters">
+        <button class="bk-filter active" onclick="filterBookings('all',this)">All</button>
+        <button class="bk-filter" onclick="filterBookings('pending',this)">Pending</button>
+        <button class="bk-filter" onclick="filterBookings('confirmed',this)">Confirmed</button>
+        <button class="bk-filter" onclick="filterBookings('declined',this)">Declined</button>
+      </div>
+    </div>
+    <div class="bk-list" id="bkList"></div>
+  </div>
+
+  <!-- SCHEDULE TAB -->
+  <div class="atab-content" id="tab-schedule">
+    <div class="schedule-wrap">
+      <div class="cal-grid">
+        <div class="cal-nav-row">
+          <button class="cnav" onclick="schedNav(-1)"><i class="fas fa-chevron-left"></i></button>
+          <span class="cal-title" id="schedTitle"></span>
+          <button class="cnav" onclick="schedNav(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="day-labels">
+          <div class="day-label">Su</div><div class="day-label">Mo</div><div class="day-label">Tu</div>
+          <div class="day-label">We</div><div class="day-label">Th</div><div class="day-label">Fr</div><div class="day-label">Sa</div>
+        </div>
+        <div class="days-grid" id="schedGrid"></div>
+      </div>
+      <div class="day-detail">
+        <h4 id="detailTitle">Select a date</h4>
+        <div id="detailContent"><p style="font-size:.82rem;color:var(--wd)">Click a date on the calendar to see bookings for that day.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLEET TAB -->
+  <div class="atab-content" id="tab-fleet">
+    <div class="fleet-admin-grid">
+      <div class="card">
+        <p class="card-title"><i class="fas fa-plus-circle"></i> Add New Vehicle</p>
+        <div class="form-grid">
+          <div class="fg"><label>Vehicle Name *</label><input id="nName" placeholder="e.g. Mercedes-Benz S-Class"/></div>
+          <div class="fg"><label>Brand *</label><input id="nBrand" placeholder="e.g. Mercedes-Benz"/></div>
+          <div class="fg"><label>Year *</label><input type="number" id="nYear" placeholder="2024" min="2000" max="2030"/></div>
+          <div class="fg"><label>Category *</label>
+            <select id="nCat"><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="luxury">Luxury</option><option value="sport">Sport</option><option value="van">Van / MPV</option></select>
+          </div>
+          <div class="fg"><label>Transmission</label>
+            <select id="nTrans"><option value="Automatic">Automatic</option><option value="Manual">Manual</option></select>
+          </div>
+          <div class="fg"><label>Seats *</label><input type="number" id="nSeats" placeholder="4" min="1" max="9"/></div>
+          <div class="fg"><label>Price/Day (R) *</label><input type="number" id="nPrice" placeholder="3500"/></div>
+          <div class="fg full"><label>Image URL</label><input id="nImage" placeholder="https://images.unsplash.com/..."/></div>
+          <div class="fg full"><label>Description</label><textarea id="nDesc" rows="2" placeholder="Brief vehicle description..."></textarea></div>
+        </div>
+        <button class="btn-gold" onclick="addCar()"><i class="fas fa-plus"></i> Add to Fleet</button>
+        <div class="add-ok" id="addOk"><i class="fas fa-check-circle"></i> Vehicle added successfully!</div>
+      </div>
+      <div class="card">
+        <p class="card-title" id="fleetTitle"><i class="fas fa-list"></i> Current Fleet</p>
+        <div class="car-list-admin" id="carListAdmin"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const AU='admin',AP='crownline2024';
+const LS_KEY='crownline_v4_cars';
+const BK_KEY='crownline_bookings_v1';
+const FB='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=400&auto=format&fit=crop&q=60';
+
+function getCars(){try{const s=localStorage.getItem(LS_KEY);return s?JSON.parse(s):[]}catch{return[]}}
+function saveCars(c){localStorage.setItem(LS_KEY,JSON.stringify(c))}
+function getBookings(){try{const s=localStorage.getItem(BK_KEY);return s?JSON.parse(s):[]}catch{return[]}}
+function saveBookings(b){localStorage.setItem(BK_KEY,JSON.stringify(b))}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+function doLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  if(u===AU&&p===AP){
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('adminPanel').classList.add('on');
+    renderAll();
+  }else{
+    document.getElementById('lerr').textContent='Invalid credentials. Try again.';
+    document.getElementById('lp').value='';
+  }
+}
+document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('lu').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function doLogout(){
+  document.getElementById('adminPanel').classList.remove('on');
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('lu').value='';document.getElementById('lp').value='';
+  document.getElementById('lerr').textContent='';
+}
+
+function switchTab(id,el){
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.atab-content').forEach(c=>c.classList.remove('on'));
+  el.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('on');
+  if(id==='schedule')renderSchedule();
+  if(id==='fleet')renderFleetAdmin();
+}
+
+/* ══ BOOKINGS ══ */
+let bkStatusFilter='all';
+
+function renderKPIs(){
+  const bks=getBookings();
+  const pending=bks.filter(b=>b.status==='pending').length;
+  const confirmed=bks.filter(b=>b.status==='confirmed').length;
+  const cars=getCars().length;
+  const today=new Date().toISOString().split('T')[0];
+  const todayBks=bks.filter(b=>b.date===today).length;
+  document.getElementById('kpiRow').innerHTML=`
+    <div class="kpi"><div class="kpi-num">${bks.length}</div><div class="kpi-label">Total Enquiries</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--or)">${pending}</div><div class="kpi-label">Awaiting Confirmation</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:#5dc870">${confirmed}</div><div class="kpi-label">Confirmed Bookings</div></div>
+    <div class="kpi"><div class="kpi-num">${todayBks}</div><div class="kpi-label">Today's Bookings</div></div>`;
+}
+
+function filterBookings(status,el){
+  bkStatusFilter=status;
+  document.querySelectorAll('.bk-filter').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderBookingList();
+}
+
+function renderBookingList(){
+  let bks=getBookings();
+  if(bkStatusFilter!=='all')bks=bks.filter(b=>b.status===bkStatusFilter);
+  bks=bks.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const list=document.getElementById('bkList');
+  if(!bks.length){
+    list.innerHTML=`<div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>No bookings found for this filter.</p></div>`;return;
+  }
+  list.innerHTML=bks.map(bk=>{
+    const d=bk.date?new Date(bk.date+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Not specified';
+    const created=new Date(bk.createdAt).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    return`<div class="bk-card" data-status="${bk.status}">
+      <div class="bk-top">
+        <div class="bk-client">
+          <strong><i class="fas fa-user" style="color:var(--or);margin-right:.4rem;font-size:.75rem"></i>${bk.clientName||'Unknown Client'}</strong>
+          <span>${bk.email||''} ${bk.phone?' · '+bk.phone:''}</span>
+        </div>
+        <span class="bk-status ${bk.status}">${bk.status==='pending'?'⏳ Pending':bk.status==='confirmed'?'✓ Confirmed':'✗ Declined'}</span>
+      </div>
+      <div class="bk-meta">
+        <span class="bk-tag"><i class="fas fa-calendar"></i> ${d}</span>
+        <span class="bk-tag"><i class="fas fa-concierge-bell"></i> ${bk.service||'Not specified'}</span>
+        <span class="bk-tag"><i class="fas fa-location-dot"></i> ${bk.city||'Not specified'}</span>
+        <span class="bk-tag"><i class="fas fa-car"></i> ${bk.vehicle||'Any vehicle'}</span>
+        <span class="bk-tag" style="color:rgba(255,255,255,.35);font-size:.64rem">Enquired: ${created}</span>
+      </div>
+      ${bk.message?`<div class="bk-msg">"${bk.message}"</div>`:''}
+      ${bk.status==='pending'?`
+      <div class="bk-actions" style="margin-top:.85rem">
+        <button class="btn-confirm btn-sm" onclick="updateBooking(${bk.id},'confirmed')"><i class="fas fa-check"></i> Confirm Booking</button>
+        <button class="btn-danger btn-sm" onclick="updateBooking(${bk.id},'declined')"><i class="fas fa-times"></i> Decline</button>
+      </div>`:bk.status==='confirmed'?`
+      <div class="bk-actions" style="margin-top:.85rem">
+        <button class="btn-danger btn-sm" onclick="updateBooking(${bk.id},'declined')"><i class="fas fa-ban"></i> Cancel Booking</button>
+      </div>`:''}
+    </div>`}).join('');
+}
+
+function updateBooking(id,status){
+  const bks=getBookings();
+  const bk=bks.find(b=>b.id==id);
+  if(!bk)return;
+  bk.status=status;
+  bk.updatedAt=new Date().toISOString();
+  saveBookings(bks);
+  renderAll();
+  showToast(status==='confirmed'?'✓ Booking confirmed!':'Booking declined.');
+}
+
+/* ══ SCHEDULE ══ */
+let schedYear,schedMonth;
+let selectedDay=null;
+
+function renderSchedule(){
+  if(!schedYear){const n=new Date();schedYear=n.getFullYear();schedMonth=n.getMonth()}
+  renderSchedGrid();
+}
+
+function schedNav(dir){schedMonth+=dir;if(schedMonth>11){schedMonth=0;schedYear++}if(schedMonth<0){schedMonth=11;schedYear--}renderSchedGrid()}
+
+function renderSchedGrid(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('schedTitle').textContent=`${months[schedMonth]} ${schedYear}`;
+  const bks=getBookings();
+  const firstDay=new Date(schedYear,schedMonth,1).getDay();
+  const daysInMonth=new Date(schedYear,schedMonth+1,0).getDate();
+  const today=new Date().toISOString().split('T')[0];
+  const grid=document.getElementById('schedGrid');
+  let html='';
+  for(let i=0;i<firstDay;i++)html+=`<div class="sday empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${schedYear}-${String(schedMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayBks=bks.filter(b=>b.date===ds);
+    const pending=dayBks.filter(b=>b.status==='pending');
+    const confirmed=dayBks.filter(b=>b.status==='confirmed');
+    let cls='sday';
+    if(ds===today)cls+=' today';
+    if(ds<today)cls+=' past';
+    if(dayBks.length)cls+=' has-booking';
+    if(ds===selectedDay)cls+=' has-booking';
+    html+=`<div class="${cls}" onclick="selectDay('${ds}')">
+      <div class="sday-num">${d}</div>
+      ${confirmed.map(()=>'<span class="sday-dot confirmed"></span>').join('')}
+      ${pending.map(()=>'<span class="sday-dot pending"></span>').join('')}
+    </div>`;
+  }
+  grid.innerHTML=html;
+}
+
+function selectDay(ds){
+  selectedDay=ds;
+  renderSchedGrid();
+  const bks=getBookings().filter(b=>b.date===ds);
+  const d=new Date(ds+'T12:00:00');
+  const title=d.toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('detailTitle').textContent=title;
+  const cont=document.getElementById('detailContent');
+  if(!bks.length){cont.innerHTML=`<p style="font-size:.82rem;color:var(--wd)">No bookings for this day.</p>`;return}
+  cont.innerHTML=bks.map(bk=>`
+    <div class="dd-booking ${bk.status}">
+      <div class="dd-name">${bk.clientName||'Unknown'}</div>
+      <div class="dd-info">${bk.service||''} · ${bk.city||''}</div>
+      <div class="dd-info" style="margin-top:.25rem">${bk.vehicle||'Any vehicle'}</div>
+      <span class="bk-status ${bk.status}" style="margin-top:.5rem;display:inline-flex">${cap(bk.status)}</span>
+      ${bk.status==='pending'?`<div style="margin-top:.5rem;display:flex;gap:.4rem">
+        <button class="btn-confirm btn-sm" onclick="updateBooking(${bk.id},'confirmed');selectDay('${ds}')">Confirm</button>
+        <button class="btn-danger btn-sm" onclick="updateBooking(${bk.id},'declined');selectDay('${ds}')">Decline</button>
+      </div>`:''}
+    </div>`).join('');
+}
+
+/* ══ FLEET ADMIN ══ */
+function renderFleetAdmin(){
+  const cars=getCars();
+  document.getElementById('fleetTitle').innerHTML=`<i class="fas fa-list"></i> Fleet (${cars.length} vehicles)`;
+  const list=document.getElementById('carListAdmin');
+  if(!cars.length){list.innerHTML=`<div class="empty-state"><i class="fas fa-car"></i><p>No vehicles added yet.</p></div>`;return}
+  list.innerHTML=cars.map(car=>`
+    <div class="car-row-admin">
+      <img class="car-thumb-admin" src="${car.image}" alt="${car.name}" onerror="this.src='${FB}'"/>
+      <div class="car-row-info">
+        <div class="car-row-name">${car.name}</div>
+        <div class="car-row-meta">${car.year} · ${car.transmission} · ${car.seats} Seats · R${car.price.toLocaleString()}/day</div>
+      </div>
+      <span class="car-brand-badge">${car.brand||cap(car.category)}</span>
+      <button class="btn-danger" onclick="deleteCar(${car.id})" title="Remove"><i class="fas fa-trash"></i></button>
+    </div>`).join('');
+}
+
+function addCar(){
+  const name=document.getElementById('nName').value.trim();
+  const brand=document.getElementById('nBrand').value.trim();
+  const year=parseInt(document.getElementById('nYear').value);
+  const cat=document.getElementById('nCat').value;
+  const trans=document.getElementById('nTrans').value;
+  const seats=parseInt(document.getElementById('nSeats').value);
+  const price=parseInt(document.getElementById('nPrice').value);
+  const image=document.getElementById('nImage').value.trim()||FB;
+  const desc=document.getElementById('nDesc').value.trim();
+  if(!name||!year||!seats||!price){showToast('Please fill all required fields.');return}
+  const cars=getCars();
+  cars.push({id:Date.now(),name,brand:brand||cap(cat),year,category:cat,transmission:trans,seats,price,image,description:desc||`A premium ${cat} vehicle.`});
+  saveCars(cars);
+  ['nName','nBrand','nYear','nSeats','nPrice','nImage','nDesc'].forEach(id=>document.getElementById(id).value='');
+  const ok=document.getElementById('addOk');ok.style.display='block';setTimeout(()=>ok.style.display='none',2500);
+  renderFleetAdmin();
+  showToast(`${name} added to fleet! ✓`);
+}
+
+function deleteCar(id){
+  if(!confirm('Remove this vehicle from the fleet?'))return;
+  saveCars(getCars().filter(c=>c.id!==id));
+  renderFleetAdmin();
+  showToast('Vehicle removed.');
+}
+
+function renderAll(){renderKPIs();renderBookingList();renderFleetAdmin()}
+
+/* TOAST */
+let toastTm;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.remove('show'),3000)}
+</script>
+</body>
+</html>
